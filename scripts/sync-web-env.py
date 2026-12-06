@@ -1,7 +1,7 @@
 """Mirror the auth + NEXT_PUBLIC keys from the root .env into web/.env.local.
 
-Next.js middleware (Edge context) only reads env files inside web/, so the
-single root .env cannot reach it. Root .env stays the source of truth; run
+The Next.js proxy (web/proxy.ts, formerly middleware) only reads env files
+inside web/, so the single root .env cannot reach it. Root .env stays the source of truth; run
 this after editing it: python3 scripts/sync-web-env.py
 """
 import re
@@ -18,7 +18,7 @@ KEYS = [
 
 env = dict(re.findall(r"^([A-Z0-9_]+)=(.*)$", (ROOT / ".env").read_text(), re.M))
 out = [
-    "# AUTO-MIRRORED from repo-root .env (middleware cannot read outside web/).",
+    "# AUTO-MIRRORED from repo-root .env (the Next.js proxy cannot read outside web/).",
     "# Edit the ROOT .env, then re-run: python3 scripts/sync-web-env.py",
 ]
 out += [f"{k}={env.get(k, '')}" for k in KEYS]
